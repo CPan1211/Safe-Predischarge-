@@ -25,12 +25,13 @@
             margin-bottom: 20px;
         }
         .heading-left {
-            font-size: 24px;
+            font-size: 22px;
             font-weight: 700;
             color: #1a1a1a;
         }
         .meta-right {
             text-align: right;
+            max-width: 400px;
         }
         .meta-label {
             font-size: 11px;
@@ -43,19 +44,16 @@
             font-size: 16px;
             font-weight: 600;
             margin-bottom: 12px;
-        }
-        #corePriority {
-            max-width: 300px;
             line-height: 1.2;
         }
         .chart-box {
-            height: 500px;
+            height: 520px;
             width: 100%;
             margin: 20px 0;
         }
         .footer {
-            border-top: 1px solid #eee;
-            padding-top: 20px;
+            border-top: 1px solid #f0f0f0;
+            padding-top: 25px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -63,16 +61,18 @@
         .footer-label {
             font-weight: 600;
             margin-bottom: 10px;
+            color: #555;
         }
         select {
-            padding: 10px 20px;
+            padding: 10px 25px;
             font-size: 16px;
             border-radius: 8px;
-            border: 2px solid #ddd;
+            border: 2px solid #eee;
+            background: #fff;
             cursor: pointer;
             outline: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
         }
-        select:focus { border-color: #4A90E2; }
     </style>
 </head>
 <body>
@@ -84,17 +84,17 @@
             <div class="meta-label">Level</div>
             <div id="levelDisplay" class="meta-value">Level 1-2</div>
             <div class="meta-label">Core Priority</div>
-            <div id="corePriority" class="meta-value">Home preparation follow by intensive rehab training</div>
+            <div id="priorityDisplay" class="meta-value">Home preparation follow by intensive rehab training</div>
         </div>
     </div>
 
     <div class="chart-box">
-        <canvas id="radarChart"></canvas>
+        <canvas id="radarCanvas"></canvas>
     </div>
 
     <div class="footer">
         <div class="footer-label">Patient's home discharge readiness level</div>
-        <select id="levelSelect" onchange="updateView()">
+        <select id="levelSelect" onchange="updateChart()">
             <option value="lvl12">Level 1-2</option>
             <option value="lvl34">Level 3-4</option>
             <option value="lvl56">Level 5-6</option>
@@ -103,23 +103,23 @@
 </div>
 
 <script>
-    const ctx = document.getElementById('radarChart').getContext('2d');
+    const ctx = document.getElementById('radarCanvas').getContext('2d');
     
-    const levelData = {
+    const levelConfigs = {
         lvl12: {
-            values: [8, 8, 6, 3, 3],
+            data: [9, 9, 6, 3, 4],
             priority: "Home preparation follow by intensive rehab training",
-            color: "rgba(255, 99, 132, 0.4)",
-            border: "rgba(255, 99, 132, 1)"
+            color: "rgba(54, 162, 235, 0.4)",
+            border: "rgba(54, 162, 235, 1)"
         },
         lvl34: {
-            values: [5, 5, 5, 5, 5],
+            data: [6, 6, 6, 6, 6],
             priority: "Transitional preparation for care",
-            color: "rgba(255, 206, 86, 0.4)",
-            border: "rgba(255, 206, 86, 1)"
+            color: "rgba(255, 159, 64, 0.4)",
+            border: "rgba(255, 159, 64, 1)"
         },
         lvl56: {
-            values: [3, 4, 4, 8, 8],
+            data: [4, 4, 5, 9, 9],
             priority: "Early integration to home and community",
             color: "rgba(75, 192, 192, 0.4)",
             border: "rgba(75, 192, 192, 1)"
@@ -139,12 +139,12 @@
         data: {
             labels: labels,
             datasets: [{
-                data: levelData.lvl12.values,
-                backgroundColor: levelData.lvl12.color,
-                borderColor: levelData.lvl12.border,
+                data: levelConfigs.lvl12.data,
+                backgroundColor: levelConfigs.lvl12.color,
+                borderColor: levelConfigs.lvl12.border,
                 borderWidth: 3,
-                pointBackgroundColor: levelData.lvl12.border,
-                pointRadius: 6
+                pointBackgroundColor: levelConfigs.lvl12.border,
+                pointRadius: 5
             }]
         },
         options: {
@@ -152,14 +152,15 @@
             maintainAspectRatio: false,
             scales: {
                 r: {
-                    angleLines: { display: true, color: '#eee' },
+                    angleLines: { color: '#eee' },
+                    grid: { color: '#f5f5f5' },
                     suggestedMin: 0,
                     suggestedMax: 10,
                     ticks: { display: false },
                     pointLabels: {
                         font: { size: 14, weight: '600' },
                         color: '#444',
-                        padding: 15
+                        padding: 20
                     }
                 }
             },
@@ -167,22 +168,21 @@
         }
     });
 
-    function updateView() {
+    function updateChart() {
         const selected = document.getElementById('levelSelect').value;
-        const config = levelData[selected];
+        const config = levelConfigs[selected];
         
-        // Update Metadata
+        // Update Labels
         document.getElementById('levelDisplay').innerText = document.getElementById('levelSelect').options[document.getElementById('levelSelect').selectedIndex].text;
-        document.getElementById('corePriority').innerText = config.priority;
+        document.getElementById('priorityDisplay').innerText = config.priority;
         
         // Update Chart
-        radarChart.data.datasets[0].data = config.values;
+        radarChart.data.datasets[0].data = config.data;
         radarChart.data.datasets[0].backgroundColor = config.color;
         radarChart.data.datasets[0].borderColor = config.border;
         radarChart.data.datasets[0].pointBackgroundColor = config.border;
         radarChart.update();
     }
 </script>
-
 </body>
 </html>
