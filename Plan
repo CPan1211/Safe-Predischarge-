@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post-Stroke Safe Discharge Focus Map</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #ffffff;
+            margin: 0;
+            padding: 30px;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+        .heading-left {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+        .meta-right {
+            text-align: right;
+        }
+        .meta-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #888;
+            margin-bottom: 2px;
+        }
+        .meta-value {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        #corePriority {
+            max-width: 300px;
+            line-height: 1.2;
+        }
+        .chart-box {
+            height: 500px;
+            width: 100%;
+            margin: 20px 0;
+        }
+        .footer {
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .footer-label {
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        select {
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+            cursor: pointer;
+            outline: none;
+        }
+        select:focus { border-color: #4A90E2; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="heading-left">Post-Stroke safe discharge focus map</div>
+        <div class="meta-right">
+            <div class="meta-label">Level</div>
+            <div id="levelDisplay" class="meta-value">Level 1-2</div>
+            <div class="meta-label">Core Priority</div>
+            <div id="corePriority" class="meta-value">Home preparation follow by intensive rehab training</div>
+        </div>
+    </div>
+
+    <div class="chart-box">
+        <canvas id="radarChart"></canvas>
+    </div>
+
+    <div class="footer">
+        <div class="footer-label">Patient's home discharge readiness level</div>
+        <select id="levelSelect" onchange="updateView()">
+            <option value="lvl12">Level 1-2</option>
+            <option value="lvl34">Level 3-4</option>
+            <option value="lvl56">Level 5-6</option>
+        </select>
+    </div>
+</div>
+
+<script>
+    const ctx = document.getElementById('radarChart').getContext('2d');
+    
+    const levelData = {
+        lvl12: {
+            values: [8, 8, 6, 3, 3],
+            priority: "Home preparation follow by intensive rehab training",
+            color: "rgba(255, 99, 132, 0.4)",
+            border: "rgba(255, 99, 132, 1)"
+        },
+        lvl34: {
+            values: [5, 5, 5, 5, 5],
+            priority: "Transitional preparation for care",
+            color: "rgba(255, 206, 86, 0.4)",
+            border: "rgba(255, 206, 86, 1)"
+        },
+        lvl56: {
+            values: [3, 4, 4, 8, 8],
+            priority: "Early integration to home and community",
+            color: "rgba(75, 192, 192, 0.4)",
+            border: "rgba(75, 192, 192, 1)"
+        }
+    };
+
+    const labels = [
+        '✋ ADL & Hand function training',
+        '🧠⚙️ Cognitive training',
+        '🛍️ IADL training',
+        '🤲❤️ Caregiver readiness',
+        '🏠 Home preparation & Aids Prescription'
+    ];
+
+    let radarChart = new Chart(ctx, {
+        type: 'radar',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: levelData.lvl12.values,
+                backgroundColor: levelData.lvl12.color,
+                borderColor: levelData.lvl12.border,
+                borderWidth: 3,
+                pointBackgroundColor: levelData.lvl12.border,
+                pointRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                r: {
+                    angleLines: { display: true, color: '#eee' },
+                    suggestedMin: 0,
+                    suggestedMax: 10,
+                    ticks: { display: false },
+                    pointLabels: {
+                        font: { size: 14, weight: '600' },
+                        color: '#444',
+                        padding: 15
+                    }
+                }
+            },
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    function updateView() {
+        const selected = document.getElementById('levelSelect').value;
+        const config = levelData[selected];
+        
+        // Update Metadata
+        document.getElementById('levelDisplay').innerText = document.getElementById('levelSelect').options[document.getElementById('levelSelect').selectedIndex].text;
+        document.getElementById('corePriority').innerText = config.priority;
+        
+        // Update Chart
+        radarChart.data.datasets[0].data = config.values;
+        radarChart.data.datasets[0].backgroundColor = config.color;
+        radarChart.data.datasets[0].borderColor = config.border;
+        radarChart.data.datasets[0].pointBackgroundColor = config.border;
+        radarChart.update();
+    }
+</script>
+
+</body>
+</html>
